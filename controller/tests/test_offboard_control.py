@@ -509,6 +509,43 @@ class ControllerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.fc.fly(1, 2)
 
+    def test_takeoff_does_not_capture_stale_position_or_yaw(self):
+        for key in ('local_ned', 'yaw_deg'):
+            with self.subTest(key=key):
+                self.fc = self.make_fc()
+                value, _ = self.fc.cache[key]
+                self.fc.cache[key] = (value, self.now - 1.5)
+                with self.assertRaisesRegex(ValueError, 'stale'):
+                    self.fc.takeoff()
+                self.fc.action.arm.assert_not_called()
+                self.fc.make_offboard.assert_not_called()
+
+    def test_stale_hold_mode_does_not_confirm_pause_or_cancel(self):
+        self.held()
+        for phase in ('PAUSE_REQUESTED', 'CANCEL_REQUESTED'):
+            with self.subTest(phase=phase):
+                self.fc.phase = phase
+                epoch = self.now
+                self.fc.pause_operation_at = self.fc.cancel_operation_at = epoch
+                self.fc.cache['flight_mode'] = ('HOLD', epoch)
+                self.advance(3.2)
+                self.fc.cache['flight_mode'] = ('HOLD', epoch)
+                self.fc.refresh()
+                self.assertEqual(self.fc.phase, phase)
+
+    def test_landed_stream_loss_during_prestream_prevents_offboard_start(self):
+        self.held()
+        def stale_landed(seconds):
+            previous = self.fc.cache['landed_state']
+            self.advance(seconds)
+            self.fc.cache['landed_state'] = previous
+        self.sleep_mock.side_effect = stale_landed
+        self.fc.offboard.start.reset_mock()
+        with self.assertRaisesRegex(ValueError, 'stale'):
+            self.fc.fly(5, 6)
+        self.fc.offboard.start.assert_not_called()
+        self.fc.action.land.assert_called_once()
+
     def test_inspection_and_termination_block_actuation(self):
         for termination in (False, True):
             self.fc = self.make_fc()

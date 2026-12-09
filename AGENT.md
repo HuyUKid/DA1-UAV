@@ -94,6 +94,9 @@ Phần `simulation/` phải có thể chép sang PC khác mà không cần code 
   armed và landed state; LAND/DISARM chỉ trả IDLE khi disarmed và ON_GROUND.
 - Dữ liệu cũ, NaN/Inf hoặc mẫu lặp không được hoàn thành dwell. Status có
   thể biểu diễn dữ liệu lỗi bằng null nhưng không sửa cache thành tọa độ 0.
+- Mốc TAKEOFF local/yaw và landed state dùng cửa sổ FlightPolicy (mặc định
+  1 s); armed/mode dùng 3 s riêng theo heartbeat. Không xác nhận Pause/Cancel
+  bằng mẫu mode đã quá tuổi dù nó được nhận sau yêu cầu.
 - Không tự ARM, tiếp tục mục tiêu hoặc giành lại Offboard sau mất liên kết/
   đổi mode ngoài ý muốn. Giữ hành vi EXTERNAL/TERMINATION theo FSM.
 

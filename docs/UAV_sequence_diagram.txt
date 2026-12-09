@@ -12,10 +12,11 @@ participant Log_JSONL
 
 note over Control_Service,Flight_Service: Hai process độc lập. Control không mở MAVSDK; Flight là chủ duy nhất của MAVSDK/MAVLink.
 note over Flight_Service,Pixhawk_PX4: PX4 chạy EKF và mọi vòng điều khiển bay. Pi quản lý FSM, mục tiêu và giám sát telemetry.
+note over Flight_Service,Pixhawk_PX4: Mốc TAKEOFF local/yaw và landed state: mặc định mới trong 1 s; armed/mode: 3 s. ACK không thay telemetry xác nhận.
 
 Flight_Service->>Pixhawk_PX4: Kết nối MAVSDK, đọc SYS_HITL và telemetry
 Pixhawk_PX4-->>Flight_Service: mode, armed, landed, health, position
-Flight_Service->>IPC_Unix_Socket: Mở /run/uav/flight.sock hoặc /tmp/uav-flight.sock
+Flight_Service->>IPC_Unix_Socket: Mở /tmp/uav-flight.sock (mặc định CLI và systemd)
 Control_Service->>MQTT_Broker: Kết nối TLS, subscribe lac/device/control
 Control_Service->>Log_JSONL: SERVICE_STARTED + MQTT_CONNECTED
 

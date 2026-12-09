@@ -1,0 +1,62 @@
+name: Software checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Controller unit tests (mock SDK, no hardware)
+        run: python3 -B -m unittest discover -s controller/tests -p 'test_*.py'
+      - name: Simulation unit tests
+        run: python3 -B -m unittest discover -s simulation/tests -p 'test_*.py'
+      - name: Gateway reader tests (no broker)
+        run: python3 -B -m unittest discover -s uav-gateway-review -p 'test_reader.py'
+      - name: Static model validation
+        run: python3 -B simulation/x500/check_setup.py --static
+      - name: Documentation links and Python syntax
+        run: |
+          python3 -B - <<'PY'
+          import ast
+          from pathlib import Path
+          import re
+          import subprocess
+          from urllib.parse import unquote
+          import xml.etree.ElementTree as ET
+          import zipfile
+
+          broken = []
+          for name in subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\0'):
+              path = Path(name)
+              if not path.is_file():
+                  continue
+              if path.suffix == '.py':
+                  ast.parse(path.read_text(encoding='utf-8-sig'), filename=name)
+              if path.suffix == '.drawio':
+                  ET.parse(path)
+              if path.suffix == '.docx':
+                  with zipfile.ZipFile(path) as archive:
+                      assert archive.testzip() is None, name
+              if path.suffix not in {'.md', '.txt'} or 'licenses/' in name:
+                  continue
+              for link in re.findall(r'\[[^\]]+\]\(([^\s)]+)\)', path.read_text(encoding='utf-8-sig')):
+                  if re.match(r'^[a-zA-Z]+:', link) or link.startswith('#'):
+                      continue
+                  if not (path.parent / unquote(link.split('#')[0])).exists():
+                      broken.append((name, link))
+          assert not broken, broken
+          print('Documentation links, diagram XML, DOCX archive and Python syntax OK')
+          PY
+      - name: Shell syntax
+        run: git ls-files -z '*.sh' | xargs -0 -n 1 bash -n

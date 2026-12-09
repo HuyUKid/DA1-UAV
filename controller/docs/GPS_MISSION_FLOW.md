@@ -50,7 +50,7 @@ khi có nhiều điểm, đây là **điểm cuối F**, không phải điểm B
 flowchart TD
     A[Nhận toàn bộ tuyến và tham số] --> B["gps_plan: kiểm tra và lưu"]
     B --> C["gps_start: xác nhận trên đất"]
-    C --> D["takeoff: lưu launch GPS/NED, lên 2 m bằng Offboard"]
+    C --> D["takeoff: lưu launch GPS/NED, lên --height bằng Offboard (mặc định 2 m)"]
     D --> E["refresh lớp cha: tới đích, ổn định và xác nhận HOLD"]
     E --> F["refresh GPS: gọi _launch_gps_leg"]
     F --> G[Đổi độ cao yêu cầu sang MSL và tải toàn bộ Mission]
@@ -183,6 +183,12 @@ Mất link hoặc đổi mode ngoài dự kiến vào EXTERNAL, không tự resu
 
 Các trạng thái `GPS_*` là FSM của Pi. PX4 vẫn báo các mode như OFFBOARD,
 MISSION, HOLD, LAND; hai loại trạng thái này không phải một.
+
+TAKEOFF chỉ chụp mốc local/yaw còn mới theo FlightPolicy (mặc định 1 s).
+Landed state dùng cùng cửa sổ khi ARM, chuẩn bị TAKEOFF/FLY và xác nhận
+trạng thái mặt đất/trên không. Armed và flight mode dùng
+cửa sổ riêng 3 s theo heartbeat; mẫu HOLD xác nhận Pause/Cancel phải mới
+sau yêu cầu và còn trong cửa sổ đó. ACK không thay thế telemetry xác nhận.
 
 ## Thứ tự đọc mã để tự theo dõi
 

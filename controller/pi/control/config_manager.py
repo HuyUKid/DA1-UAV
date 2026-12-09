@@ -28,10 +28,9 @@ class RuntimeConfig:
         updated = json.loads(json.dumps(self.values))
         for key in ('state_interval_s', 'health_interval_s'):
             if key in changes:
-                try:
-                    value = float(changes[key])
-                except (TypeError, ValueError):
-                    raise ValueError(f'{key} must be numeric') from None
+                value = changes[key]
+                if isinstance(value, bool) or not isinstance(value, (int, float)):
+                    raise ValueError(f'{key} must be numeric')
                 low, high = (0.5, 60.0) if key == 'state_interval_s' else (2.0, 300.0)
                 if not math.isfinite(value) or not low <= value <= high:
                     raise ValueError(f'{key} must be {low}..{high}')

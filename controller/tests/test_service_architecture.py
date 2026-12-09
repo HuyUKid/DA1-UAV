@@ -115,10 +115,23 @@ class LayoutBoundaryTests(unittest.TestCase):
         control = (SYSTEMD_ROOT / 'uav-control.service').read_text()
         flight = (SYSTEMD_ROOT / 'uav-flight.service').read_text()
         self.assertIn('pi/control/service.py', control)
-        self.assertIn('--flight-socket /run/uav/flight.sock', control)
+        self.assertIn('--flight-socket /tmp/uav-flight.sock', control)
         self.assertIn('pi/flight/service.py', flight)
-        self.assertIn('--socket /run/uav/flight.sock', flight)
+        self.assertIn('--socket /tmp/uav-flight.sock', flight)
         self.assertNotIn('--enable-actuation', flight)
+
+    def test_gateway_reader_and_service_defaults_use_the_same_socket(self):
+        gateway = PI_ROOT.parents[1] / 'uav-gateway-review' / 'telemetry_reading.py'
+        if not gateway.is_file():
+            self.skipTest('Gateway snapshot is not present in a controller-only copy')
+        tree = ast.parse(gateway.read_text(encoding='utf-8'))
+        socket_path = next(node.value.value for node in tree.body
+                           if isinstance(node, ast.Assign)
+                           and any(isinstance(target, ast.Name) and target.id == 'FLIGHT_SOCKET'
+                                   for target in node.targets))
+        self.assertEqual(build_flight_parser().parse_args([]).socket, socket_path)
+        for name in ('uav-flight.service', 'uav-control.service'):
+            self.assertIn(socket_path, (SYSTEMD_ROOT / name).read_text())
 
 
 class ProtocolTests(unittest.TestCase):
@@ -419,6 +432,17 @@ class LocalClientTests(unittest.TestCase):
                 config.update({'state_interval_s': 2, 'health_interval_s': float('nan')})
             self.assertEqual(config.values, before)
             self.assertFalse(config.path.exists())
+
+    def test_runtime_config_rejects_boolean_and_text_numbers_like_its_schema(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            config = RuntimeConfig(Path(temporary) / 'config.json')
+            before = dict(config.values)
+            for key in ('state_interval_s', 'health_interval_s'):
+                for value in (True, False, '5'):
+                    with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                        config.update({key: value})
+                    self.assertEqual(config.values, before)
+                    self.assertFalse(config.path.exists())
 
 class ObservabilityTests(unittest.TestCase):
     def test_event_log_is_jsonl_and_host_metrics_have_required_columns(self):

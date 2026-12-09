@@ -185,7 +185,8 @@ class OffboardControl(Pixhawk):
                 with self.lock:
                     mode_at = self.cache['flight_mode'][1]
                 if mode == 'HOLD' and mode_at >= self.hold_operation_at:
-                    if self.state('armed') is True and self.state('landed_state') == 'IN_AIR':
+                    if (self.state('armed') is True
+                            and self.state('landed_state', self.policy.telemetry_max_age_s) == 'IN_AIR'):
                         self.phase = 'HOLD'
                         self.target_reached = self.hold_reason == 'TARGET_REACHED'
                         if self.target_reached and self.motion_kind == 'TAKEOFF':
@@ -209,7 +210,8 @@ class OffboardControl(Pixhawk):
                           'LAND_REQUESTED', 'LANDING', 'EXTERNAL', 'FAULT', 'EMERGENCY_STOP'}
                          | (self.FLIGHT_PHASES - {'STARTING'}) | self.HOLD_PHASES):
             try:
-                if self.state('armed') is False and self.state('landed_state') == 'ON_GROUND':
+                if (self.state('armed') is False
+                        and self.state('landed_state', self.policy.telemetry_max_age_s) == 'ON_GROUND'):
                     with self.lock:
                         fresh_after_command = (self.cache['armed'][1] >= self.operation_at
                                                and self.cache['landed_state'][1] >= self.operation_at)
@@ -296,7 +298,7 @@ class OffboardControl(Pixhawk):
             result['ground_disarm_confirmed'] = (
                 result['disarm_confirmed']
                 and self.disarm_operation_at <= ground_at <= now
-                and self.state('landed_state') == 'ON_GROUND')
+                and self.state('landed_state', self.policy.telemetry_max_age_s) == 'ON_GROUND')
         except ValueError:
             result['ground_disarm_confirmed'] = False
         with self.lock:
@@ -391,7 +393,8 @@ class OffboardControl(Pixhawk):
         with self.lock:
             value, at = self.cache.get('flight_mode', (None, 0))
         try:
-            return (value == mode and epoch <= at <= time.monotonic()
+            now = time.monotonic()
+            return (value == mode and epoch <= at <= now and now - at <= 3
                     and self.state('armed') is True
                     and self.state('landed_state', self.policy.telemetry_max_age_s) == 'IN_AIR')
         except ValueError:
@@ -533,7 +536,8 @@ class OffboardControl(Pixhawk):
         deadline = time.monotonic() + 5.0
         while time.monotonic() < deadline:
             self.require()
-            if self.state('armed') is not False or self.state('landed_state') != 'ON_GROUND':
+            if (self.state('armed') is not False
+                    or self.state('landed_state', self.policy.telemetry_max_age_s) != 'ON_GROUND'):
                 raise ValueError('Vehicle state changed while preparing ground ARM')
             with self.lock:
                 mode, at = self.cache.get('flight_mode', (None, 0))
@@ -548,7 +552,7 @@ class OffboardControl(Pixhawk):
         self.require()
         self.refresh()
         if (self.phase != 'IDLE' or self.state('armed') is not False
-                or self.state('landed_state') != 'ON_GROUND'):
+                or self.state('landed_state', self.policy.telemetry_max_age_s) != 'ON_GROUND'):
             raise ValueError('ARM requires IDLE, DISARM and ON_GROUND')
         if self.state('health_all_ok') is not True:
             raise ValueError('PX4 reports preflight not ready')
@@ -565,7 +569,8 @@ class OffboardControl(Pixhawk):
         while time.monotonic() < deadline:
             self.require()
             self.refresh()
-            if self.phase == 'ARMED' and self.state('landed_state') == 'ON_GROUND':
+            if (self.phase == 'ARMED'
+                    and self.state('landed_state', self.policy.telemetry_max_age_s) == 'ON_GROUND'):
                 logging.getLogger(__name__).info('ARM confirmed on ground; no climb requested')
                 return
             time.sleep(0.05)
@@ -579,13 +584,15 @@ class OffboardControl(Pixhawk):
             raise ValueError('NAV_MIN_LTR_ALT exceeds takeoff height; HOLD may climb')
         prearmed = self.phase == 'ARMED' and self.state('armed') is True
         disarmed = self.phase == 'IDLE' and self.state('armed') is False
-        if not (prearmed or disarmed) or self.state('landed_state') != 'ON_GROUND':
+        if (not (prearmed or disarmed)
+                or self.state('landed_state', self.policy.telemetry_max_age_s) != 'ON_GROUND'):
             raise ValueError('TAKEOFF requires ON_GROUND and IDLE/disarmed or ARM confirmed in this session')
         if self.state('health_all_ok') is not True:
             raise ValueError('PX4 reports preflight not ready')
         if not prearmed:
             self._prepare_ground_arm_mode()
-        p, yaw = self.state('local_ned'), self.state('yaw_deg')
+        p = self.state('local_ned', self.policy.telemetry_max_age_s)
+        yaw = self.state('yaw_deg', self.policy.telemetry_max_age_s)
         north = number(p['north_m'], 'north_m', -10000, 10000)
         east = number(p['east_m'], 'east_m', -10000, 10000)
         down = number(p['down_m'], 'down_m', -10000, 10000)
@@ -604,7 +611,8 @@ class OffboardControl(Pixhawk):
             # MAVSDK repeats the same position signal at 20 Hz. PX4 requires >1 s.
             time.sleep(1.2)
             self.require()
-            if self.state('armed') is not prearmed or self.state('landed_state') != 'ON_GROUND':
+            if (self.state('armed') is not prearmed
+                    or self.state('landed_state', self.policy.telemetry_max_age_s) != 'ON_GROUND'):
                 raise ValueError('Vehicle state changed during Offboard preparation')
             # Disarmed heartbeats during the prestream do not describe the result
             # of ARM. Reset the epoch immediately before sending that command.
@@ -666,7 +674,8 @@ class OffboardControl(Pixhawk):
 
     def _start_target(self, kind, target=None):
         self.require()
-        if (self.state('armed') is not True or self.state('landed_state') != 'IN_AIR'
+        if (self.state('armed') is not True
+                or self.state('landed_state', self.policy.telemetry_max_age_s) != 'IN_AIR'
                 or self.state('flight_mode') != 'HOLD'):
             raise ValueError('Starting a target requires fresh ARMED, IN_AIR and HOLD')
         if self.state('health_all_ok') is not True:
@@ -682,7 +691,7 @@ class OffboardControl(Pixhawk):
             time.sleep(1.2)
             self.require()
             if (self.external or self.state('armed') is not True
-                    or self.state('landed_state') != 'IN_AIR'
+                    or self.state('landed_state', self.policy.telemetry_max_age_s) != 'IN_AIR'
                     or self.state('flight_mode') != 'HOLD'):
                 raise ValueError('Vehicle state changed during target preparation')
             self.operation_at = time.monotonic()

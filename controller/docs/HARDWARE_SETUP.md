@@ -60,6 +60,10 @@ không cung cấp calibration hoặc tuning hover/PID của UAV.
 | Nguồn điều khiển manual | COM_RC_IN_MODE=1: MAVLink joystick |
 | Pin | Low 30%, critical 7%, emergency 5%, COM_LOW_BAT_ACT=2 |
 
+TAKEOFF của chương trình dùng `--height`, không lấy độ cao từ
+`MIS_TAKEOFF_ALT` của PX4. Tham số này dành cho lệnh takeoff native;
+đổi nó không thay đích Offboard của chương trình.
+
 Giới hạn đang đặt là ứng viên cần kiểm chứng trên UAV thật. Mô phỏng
 và UAV thật đồng bộ mục tiêu chuyển động, nhưng giữ riêng airframe,
 HIL, hover/PID, safety và calibration. Khi chuyển khỏi HITL, đọc lại
@@ -197,12 +201,15 @@ UAV_MQTT_PORT=8883
 cấu hình ở unit triển khai sau khi kiểm chứng. Router được vận hành riêng,
 không do hai unit này khởi động.
 
-Systemd dùng socket `/run/uav/flight.sock` và log `/var/lib/uav/logs`.
-Client cần chọn đúng socket:
+Systemd dùng socket `/tmp/uav-flight.sock`, giống chế độ chạy tay, client
+và gateway đọc độ cao; log service ở `/var/lib/uav/logs`.
+Khi cập nhật từ unit cũ dùng `/run/uav/flight.sock`, cài lại cả hai unit,
+chạy `sudo systemctl daemon-reload` và khởi động lại hai service sau khi
+đã xác nhận DISARM/ON_GROUND. Client và gateway phải đọc cùng socket.
 
 ```bash
 cd ~/uav-gps
-.venv/bin/python pi/flight/client.py --socket /run/uav/flight.sock
+.venv/bin/python pi/flight/client.py --socket /tmp/uav-flight.sock
 ```
 
 Thư mục log client vẫn là `session-logs/services` tương đối với thư mục

@@ -11,11 +11,11 @@ dist/
 
 # Runtime recordings and simulation results
 session-logs/
+/logs/
 runtime/
 artifacts/
 *.log
 *.ulg
-!logs/2026-10-24/*.ulg
 *.tar.gz
 pi-before.json
 pi-after.json

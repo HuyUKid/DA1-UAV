@@ -134,6 +134,69 @@ class GpsMissionTests(unittest.TestCase):
     def uploaded(self):
         return self.fc.mission.upload_mission.call_args.args[0]
 
+    def test_pending_deadline_survives_missing_or_stale_telemetry(self):
+        self.running()
+        for phase in sorted(self.fc.PENDING):
+            for key in ('flight_mode', 'armed', 'landed_state'):
+                for missing in (False, True):
+                    with self.subTest(phase=phase, key=key, missing=missing):
+                        self.fc.phase = phase
+                        self.fc.gps_epoch = self.fc.home_epoch = self.now
+                        self.put('flight_mode', 'HOLD')
+                        self.put('armed', True)
+                        self.put('landed_state', 'IN_AIR')
+                        self.advance(self.fc.gps_limits.confirmation_s + 0.1)
+                        if missing:
+                            del self.fc.cache[key]
+                        else:
+                            self.fc.cache[key] = (self.fc.cache[key][0], self.fc.gps_epoch)
+                        self.fc.action.hold.reset_mock()
+                        self.fc.refresh()
+                        self.assertEqual(self.fc.phase, 'GPS_UNCONFIRMED')
+                        self.assertIn('timed out', self.fc.last_error)
+                        self.fc.action.hold.assert_called_once()
+
+    def test_missing_telemetry_before_deadline_does_not_issue_hold(self):
+        self.running()
+        self.fc.phase = 'GPS_STARTING'
+        self.fc.gps_epoch = self.now
+        del self.fc.cache['armed']
+        self.fc.action.hold.reset_mock()
+        self.fc.refresh()
+        self.assertEqual(self.fc.phase, 'GPS_STARTING')
+        self.fc.action.hold.assert_not_called()
+
+    def test_return_home_hold_uses_the_new_request_epoch_when_telemetry_is_missing(self):
+        self.running()
+        self.fc.phase = 'HOME_HOLD_REQUESTED'
+        self.fc.gps_epoch = self.now - 100
+        self.fc.home_epoch = self.now
+        del self.fc.cache['armed']
+        self.fc.action.hold.reset_mock()
+        self.fc.refresh()
+        self.assertEqual(self.fc.phase, 'HOME_HOLD_REQUESTED')
+        self.fc.action.hold.assert_not_called()
+
+    def test_running_deadlines_survive_missing_telemetry(self):
+        self.running()
+        for operation, expected in (
+                ('return', 'Return-home target deadline exceeded'),
+                ('finish', 'Finished mission did not enter HOLD'),
+                ('position', 'Mission HOLD confirmation timed out')):
+            with self.subTest(operation=operation):
+                self.fc.phase = 'GPS_RUNNING'
+                self.fc.home_returning = operation == 'return'
+                self.fc.home_started_at = self.now - 10
+                self.fc.home_return_target = {'deadline_s': 5}
+                self.fc.gps_finish_hold_requested_at = self.now - 10 if operation == 'finish' else None
+                self.fc.gps_hold_seen_at = self.now - 10 if operation == 'position' else None
+                self.fc.cache.pop('armed', None)
+                self.fc.action.hold.reset_mock()
+                self.fc.refresh()
+                self.assertEqual(self.fc.phase, 'GPS_UNCONFIRMED')
+                self.assertIn(expected, self.fc.last_error)
+                self.fc.action.hold.assert_called_once()
+
     def waypoints(self):
         return [item for item in self.uploaded() if item.command == 16]
 

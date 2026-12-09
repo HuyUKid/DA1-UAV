@@ -38,7 +38,7 @@ status      Read PX4 telemetry, application phase, target confirmation and locks
 help        Show commands
 exit        End signal stream; does NOT send LAND
 X/Y origin: PX4 estimator local origin. Nonzero x/y/z alone does not diagnose a GPS fault.
-Z target: launch down_m minus --height; height stays fixed for this flight.
+Z target: TAKEOFF uses launch down_m minus --height; FLY keeps the last HOLD target altitude.
 New coordinates stay locked during TAKEOFF, FLY, SETTLING and HOLD_REQUESTED.
 At target: position/yaw dwell supervision by console, then native PX4 HOLD.
 HOLD is indefinite. A new local target requires an explicit fly x y command.

@@ -1,6 +1,7 @@
 """Read-only ULog evidence extraction. Requires pyulog and numpy.
 
-Run from the project root: python controller/tools/analyze_logs.py --log-dir logs/2026-10-24 --output logs/2026-10-24/analysis.json
+Run from the project root with your local recordings:
+python controller/tools/analyze_logs.py --log-dir /path/to/recordings --output /path/to/analysis.json
 Times are seconds relative to the start of logged data, not wall-clock time.
 """
 import argparse

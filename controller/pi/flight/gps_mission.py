@@ -674,7 +674,28 @@ class GpsMissionControl(OffboardControl):
             landed = self.state('landed_state', self.policy.telemetry_max_age_s)
             with self.lock:
                 mode_at = self.cache['flight_mode'][1]
-        except ValueError:
+        except ValueError as error:
+            # Losing a telemetry stream must not disable the confirmation
+            # deadlines. Reuse the existing unconfirmed/HOLD path; never
+            # invent a confirmed mode or restart a mission from old samples.
+            now = time.monotonic()
+            epoch = self.home_epoch if self.phase == 'HOME_HOLD_REQUESTED' else self.gps_epoch
+            reason = None
+            if (self.phase in self.PENDING and epoch is not None
+                    and now - epoch > self.gps_limits.confirmation_s):
+                reason = 'GPS command mode confirmation timed out'
+            elif self.phase == 'GPS_RUNNING':
+                if (self.home_returning and self.home_started_at is not None
+                        and now - self.home_started_at > self.home_return_target['deadline_s']):
+                    reason = 'Return-home target deadline exceeded'
+                elif (self.gps_finish_hold_requested_at is not None
+                        and now - self.gps_finish_hold_requested_at > self.gps_limits.confirmation_s):
+                    reason = 'Finished mission did not enter HOLD'
+                elif (self.gps_hold_seen_at is not None
+                        and now - self.gps_hold_seen_at > self.gps_limits.confirmation_s):
+                    reason = 'Mission HOLD confirmation timed out'
+            if reason is not None:
+                self._gps_unconfirmed(f'{reason}: {error}')
             return
         if armed is False and landed == 'ON_GROUND':
             self.phase = 'IDLE'

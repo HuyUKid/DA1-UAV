@@ -153,12 +153,12 @@ Trường MAVLink này là độ cao so với Home hiện tại của PX4, khôn
 trùng mốc TAKEOFF của Flight Service. Khi độ cao Home thay đổi, giá trị
 có thể âm dù UAV đang ở trên điểm cất cánh.
 [Định nghĩa MAVLink](https://mavlink.io/en/messages/common.html#GLOBAL_POSITION_INT).
-Ví dụ ULog của dự án ở [FLIGHT_LOG_2026-11-10.md](../../logs/2026-11-10/REPORT.md).
 
 | Trường | Mốc/nguồn | Hiển thị |
 |---|---|---|
 | `height_above_launch_m` | `launch_ned.down_m - local_ned.down_m` của Flight Service | Độ cao ước lượng so với điểm cất cánh |
-| `altitude_relative` | PX4 `GLOBAL_POSITION_INT.relative_alt` | Độ cao so với Home PX4 |
+| `altitude_relative` gốc từ MAVLink | PX4 `GLOBAL_POSITION_INT.relative_alt` | Độ cao so với Home PX4, trước bước ghi đè của reader |
+| `altitude_relative` gửi web (code 28) | Reader ưu tiên launch height, dự phòng giá trị Home | Chưa có cờ phân biệt hai mốc đo |
 | `altitude_msl` | PX4 `GLOBAL_POSITION_INT.alt` | Độ cao tuyệt đối MSL |
 | `altitude_agl` | Dữ liệu khoảng cách mặt đất hợp lệ, gateway hiện lấy `ALTITUDE.bottom_clearance` | Khoảng cách tới mặt đất bên dưới |
 

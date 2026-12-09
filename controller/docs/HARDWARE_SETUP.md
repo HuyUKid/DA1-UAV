@@ -104,6 +104,13 @@ Nó là thành phần tích hợp riêng; không thay thế Flight/Control và k
 mở thêm router hoặc chiếm 14540. Hợp đồng độ cao ở
 [LOGGING.md](LOGGING.md).
 
+IPC giới hạn toàn bộ thời gian đọc một khung yêu cầu ở 0,2 giây; gửi dở
+hoặc gửi từng phần không kéo dài deadline. Gửi phản hồi cũng có thời gian
+chờ 0,2 giây để client không đọc không giữ vòng lặp mãi. Đây là giới hạn
+truyền khung trên socket cục bộ, không phải hạn hoàn thành lệnh bay.
+Lời gọi SDK native có thể giữ luồng xử lý trong lúc chờ; LAND/DISARM
+được đi qua khóa mục tiêu nhưng không có bảo đảm thời gian thực.
+
 ## Đổi tốc độ hoặc độ cao
 
 Để chọn tốc độ nhiệm vụ S: đặt `MPC_XY_VEL_MAX` trên QGC ít nhất S,
@@ -144,12 +151,28 @@ if [ ! -e .venv ] && [ ! -L .venv ]; then python3 -m venv .venv; fi
 Giữ venv hiện có, kể cả symlink hợp lệ. Với bản chỉ có controller, bài
 đối chiếu tham số HITL được skip nếu không có file mô phỏng.
 Nếu native MAVSDK ARM64 không nạp được, xem
-[Native MAVSDK trên Pi](../../docs/FLIGHT_STATES.md#native-mavsdk-trên-pi).
+[Native MAVSDK trên Pi](#native-mavsdk-trên-pi).
 
 Chọn đường kết nối theo [HARDWARE_SETUP](HARDWARE_SETUP.md) hoặc
 [SETUP mô phỏng](../../simulation/docs/SETUP.md); mở Flight trước, Control sau, rồi
 client. Các tiến trình dùng cùng socket `/tmp/uav-flight.sock`. Với USB,
 router phải chạy trước Flight. Không mở thêm console trực tiếp cùng cổng.
+
+### Native MAVSDK trên Pi
+
+Chỉ khi MAVSDK 4.0.6 báo lỗi C++ runtime trên Pi ARM64, chạy từ
+`~/uav-gps` trên Pi (thư mục này chứa nội dung `controller/`):
+
+```bash
+sudo apt install build-essential cmake git pkg-config libssl-dev zlib1g-dev liblzma-dev
+bash tools/build_mavsdk_pi.sh
+```
+
+Script dùng `.venv/bin/python`, build đúng tag MAVSDK 4.0.6, kiểm tra liên
+kết, sao lưu `.so` cũ rồi kiểm tra khởi tạo/cleanup native. Nếu khởi tạo
+lỗi, script phục hồi thư viện cũ. Có thể chỉ định `MAVSDK_PYTHON` nếu venv
+ở nơi khác. Script không kết nối Pixhawk hay ARM. Khởi tạo native đạt
+chưa chứng minh UART hoặc lệnh bay đã đạt.
 
 ### Systemd
 

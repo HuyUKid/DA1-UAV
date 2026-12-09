@@ -11,11 +11,8 @@ các quy ước dưới đây mô tả cấu trúc và hành vi đang dùng củ
   service, triển khai, tốc độ và pin.
 - [GPS_MISSION_FLOW.md](controller/docs/GPS_MISSION_FLOW.md): thuật toán GPS và giao thức web.
 - [LOGGING.md](controller/docs/LOGGING.md): status/log và mốc độ cao.
-- [FLIGHT_STATES.md](docs/FLIGHT_STATES.md): FSM, điều kiện chuyển trạng thái,
-  ACK, timeout và các trường status.
 - [SETUP.md](simulation/docs/SETUP.md): model X500, nguồn upstream và quy trình
   cài/chạy mô phỏng trên PC riêng.
-- Báo cáo trong `logs/YYYY-MM-DD/`: bằng chứng log, kết luận và vấn đề chưa xác định.
 
 Không coi mô tả trong tài liệu là bằng chứng code đã thực hiện đúng; đối
 chiếu với mã nguồn, test và dữ liệu thực tế khi sửa lỗi.
@@ -37,8 +34,7 @@ hoặc tích hợp thay đổi vào thư mục này nếu chưa có chỉ dẫn 
 | `controller/tools/` | Chẩn đoán Pi, build MAVSDK, phân tích ULog |
 | `controller/params/` | Overlay giao tiếp cho UAV thật |
 | `simulation/` | Toàn bộ model, công cụ, test, tham số và tài liệu mô phỏng |
-| `docs/` | FSM và sơ đồ |
-| `logs/YYYY-MM-DD/` | Log gốc, kết quả phân tích và báo cáo theo ngày |
+| `docs/` | Báo cáo Word ĐA1 do tác giả cung cấp |
 
 Giữ một README chính ở gốc. Đặt nội dung dài vào tài liệu chuyên biệt và
 liên kết từ README. Không tạo thêm thư mục `uav/` lồng trong gốc dự án.
@@ -78,9 +74,8 @@ Phần `simulation/` phải có thể chép sang PC khác mà không cần code 
   `d:arm`, `d:takeoff`, `d:pause`, `d:resume`, `d:abort`, `d:rtl`, `d:land`
   trên cùng topic. ARM/TAKEOFF web dùng cùng FSM/điều kiện như terminal;
   TAKEOFF dùng `--height` của service, mặc định 2 m.
-  Đường web qua hai service đã được thử trong HITL trên PC ngày 11/11/2026;
-  xem `logs/2026-11-11/WEB_HITL.md`. Đường Pi UART chưa được thử
-  với bản mã này.
+  Kết quả thử lịch sử không xác nhận bản mã đang sửa. Kiểm tra lại đường
+  web, IPC và Pi UART/TELEM2 trên cấu hình triển khai thực tế.
 - Luồng sản phẩm chính là web → MQTT → `control/service.py` → Unix IPC →
   `flight/service.py` → `flight/gps_mission.py`. Flight service là chủ MAVSDK duy
   nhất; callback MQTT không gọi MAVSDK. `fly x y` chỉ là công cụ local-NED thử
@@ -173,8 +168,8 @@ chạy test khi chỉ chép riêng `simulation/`. Smoke test HITL là bài tích
 hợp riêng, không ghép vào unittest mặc định.
 
 Sửa tài liệu thuần túy cần kiểm tra liên kết, đường dẫn và cú pháp lệnh;
-không cần chạy lại toàn bộ unit test nếu code không thay đổi. Đồng bộ FSM,
-sequence/draw.io và hướng dẫn khi thay đổi hành vi. Không ghi số test cố
+không cần chạy lại toàn bộ unit test nếu code không thay đổi. Đồng bộ mô tả
+FSM trong tài liệu GPS và hướng dẫn vận hành khi thay đổi hành vi. Không ghi số test cố
 định mà không kiểm tra lại nếu vừa thêm hoặc xóa test.
 
 ## Log và báo cáo kết quả
@@ -200,7 +195,7 @@ Phân biệt unit test/mock, kiểm tra model tĩnh, chạy Gazebo/HITL và bay 
 Không khẳng định lỗi phần cứng đã hết dựa trên test phần mềm.
 
 Không đưa venv, cache, session log, token hoặc ULog lên Git ngoài ý muốn.
-Repository công khai `DA1-UAV` có chủ ý lưu bốn ULog tại `logs/2026-10-24/` để tái
-lập phân tích trên máy khác; giữ nguyên các file đó và mặc định bỏ qua
-ULog phát sinh ở thư mục khác.
+Thư mục `logs/` và các báo cáo/log lịch sử trong đó đã được người dùng
+yêu cầu xóa khỏi dự án; không thêm lại vào Git. Log runtime vẫn được
+ghi trong `session-logs/` hoặc thư mục triển khai do người vận hành chọn.
 Giữ license của model và cập nhật README khi thêm file cần theo dõi.

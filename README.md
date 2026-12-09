@@ -24,8 +24,7 @@ Repository: [HuyUKid/DA1-UAV](https://github.com/HuyUKid/DA1-UAV).
 | `controller/tests/`, `controller/tools/` | Test và công cụ triển khai/chẩn đoán |
 | `controller/systemd/` | Mẫu chạy hai service trên Pi |
 | `simulation/` | Model X500, bộ cài Classic HITL, tham số và test mô phỏng |
-| `docs/` | Báo cáo đồ án, FSM và sơ đồ thuật toán |
-| `logs/` | Dữ liệu và báo cáo kiểm chứng theo ngày |
+| `docs/` | Báo cáo ĐA1 của tác giả |
 
 ## Thông số vận hành
 
@@ -41,8 +40,8 @@ Repository: [HuyUKid/DA1-UAV](https://github.com/HuyUKid/DA1-UAV).
 - `status` giữ NED, GPS position, các mốc độ cao, vận tốc, health và pin;
   `status --json` xuất dữ liệu đầy đủ.
 
-Các kiểm thử phần mềm và báo cáo HITL trước nằm trong `logs/` và
-`simulation/docs/`. Báo cáo đồ án do tác giả cung cấp mô tả thêm các đợt
+Unit test nằm trong `controller/tests/` và `simulation/tests/`; báo cáo
+HITL của model nằm trong `simulation/docs/`. Báo cáo đồ án do tác giả cung cấp mô tả thêm các đợt
 bay thực địa, với tốc độ đặt cao nhất đã thử là 10 m/s; đây không phải
 tốc độ thực đạt đã được định lượng. Phiên đối chiếu ngày 10/12/2026
 không kết nối UAV hoặc chạy HITL; kết quả cũ không xác nhận bản mã hiện tại.
@@ -55,7 +54,6 @@ không kết nối UAV hoặc chạy HITL; kết quả cũ không xác nhận b�
 | Setup Pi/USB/QGC, chạy service, tốc độ và pin | [HARDWARE_SETUP.md](controller/docs/HARDWARE_SETUP.md) |
 | Thuật toán GPS, waypoint, payload và nút web | [GPS_MISSION_FLOW.md](controller/docs/GPS_MISSION_FLOW.md) |
 | Status, log, mốc độ cao và tích hợp web | [LOGGING.md](controller/docs/LOGGING.md) |
-| FSM và điều kiện local NED | [FLIGHT_STATES.md](docs/FLIGHT_STATES.md) |
 | Báo cáo đồ án của tác giả | [Báo cáo Word](docs/ĐA1%20Nguyễn%20Quang%20Huy%20202414729.docx) |
 
 ## Thử trên PC mô phỏng

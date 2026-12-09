@@ -129,9 +129,9 @@ QGC có thể chạy trên PC mô phỏng qua UDP loopback. Nếu đặt QGC ở
 khác, cấu hình địa chỉ forwarding/firewall theo mạng thực; model đang
 forward về `127.0.0.1` nên chưa tự chuyển tới IP máy QGC bên ngoài.
 
-Khi kết thúc bài thử, lấy ULog từ Pixhawk và session log từ Pi về cùng
-`logs/YYYY-MM-DD/` của máy quản lý dự án để phân tích. PC mô phỏng không
-cần bốn ULog cũ, code Pi hoặc venv của Pi để kiểm tra model/chạy simulator.
+Khi kết thúc bài thử, lấy ULog từ Pixhawk và session log từ Pi về thư mục
+lưu trữ riêng theo ngày để phân tích; không đưa log phát sinh lên Git.
+PC mô phỏng không cần log cũ, code Pi hoặc venv của Pi để kiểm tra model/chạy simulator.
 
 ## Chuẩn bị PC mô phỏng — dùng plugin đã build
 
@@ -431,7 +431,7 @@ Pi Flight Service là tiến trình duy nhất mở UART MAVLink. Không mở
 
 Nếu wheel `mavsdk` ARM64 không import được native library, dùng
 [`build_mavsdk_pi.sh`](../../controller/tools/build_mavsdk_pi.sh) theo hướng dẫn trong
-[FLIGHT_STATES.md](../../docs/FLIGHT_STATES.md#native-mavsdk-trên-pi).
+[HARDWARE_SETUP.md](../../controller/docs/HARDWARE_SETUP.md#native-mavsdk-trên-pi).
 Unit test không chứng minh UART hoặc bài bay đã đạt.
 
 ### Chạy mô phỏng và Pi
@@ -539,11 +539,10 @@ Tại `UAV-REMOTE>` gõ `status` để kiểm tra trước. Sau đó có thể d
 Web có `d:arm` và `d:takeoff`; `fly x y` chỉ có ở terminal kỹ thuật.
 Khi cần hạ cánh: gõ `land` trong client. Chờ QGC
 và `status` xác nhận ON_GROUND, disarmed; lúc đó mới dừng Gazebo. Tránh
-gửi `disarm` cưỡng bức thay LAND. Luồng web qua hai service đã được thử
-trên PC/Pixhawk HITL ngày 11/11/2026; xem
-[WEB_HITL_2026-11-11.md](../../logs/2026-11-11/WEB_HITL.md). Đường Pi UART/TELEM2
-chưa được thử với bản mã này. Xem [HARDWARE_SETUP.md](../../controller/docs/HARDWARE_SETUP.md) về cách
-xem trạng thái và log.
+gửi `disarm` cưỡng bức thay LAND. Cần kiểm tra lại luồng web qua hai service
+và đường Pi UART/TELEM2 với đúng bản mã/tham số đang triển khai; kết quả
+thử lịch sử không xác nhận cấu hình hiện tại. Xem
+[HARDWARE_SETUP.md](../../controller/docs/HARDWARE_SETUP.md) về cách xem trạng thái và log.
 
 
 ### Thử HITL với trần ngang 20 m/s

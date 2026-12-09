@@ -13,7 +13,7 @@ PHASE_MESSAGES = {
     'GPS_CANCELLED': 'Cancel confirmed; mission cleared, PX4 HOLD',
     'GPS_COMPLETE': 'Mission complete; final position, height and HOLD confirmed',
     'HOME_COMPLETE': 'Return complete; launch position, held height and HOLD confirmed',
-    'LANDING': 'PX4 LAND confirmed; waiting for ground and disarm',
+    'LANDING': 'Landing tracked; waiting for ground and disarm',
     'IDLE': 'Idle; inspect armed and landed state before a new flight',
     'ARMED': 'ARM confirmed on ground',
     'EXTERNAL': 'Unexpected mode or link change; no automatic resume',

@@ -8,6 +8,8 @@ import stat
 
 from ipc.messages import encode, receive_line
 
+REQUEST_TIMEOUT_S = 0.2
+
 
 class RpcServer:
     """One request per connection; handler runs on the flight main thread."""
@@ -41,15 +43,17 @@ class RpcServer:
             return False
         with connection:
             try:
-                response = self.handler(receive_line(connection))
+                request = receive_line(connection, timeout=REQUEST_TIMEOUT_S)
+                response = self.handler(request)
                 if not isinstance(response, dict):
                     raise TypeError('IPC handler must return a JSON object')
             except Exception as error:
                 response = {'ok': False, 'error': str(error),
                             'error_type': type(error).__name__}
             try:
+                connection.settimeout(REQUEST_TIMEOUT_S)
                 connection.sendall(encode(response))
-            except (BrokenPipeError, ConnectionResetError):
+            except (BrokenPipeError, ConnectionResetError, TimeoutError):
                 pass
         return True
 

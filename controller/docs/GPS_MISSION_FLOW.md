@@ -174,6 +174,9 @@ GPS_UNCONFIRMED, không coi ACK là hoàn thành chuyến bay.
 Return Home có deadline theo khoảng cách/tốc độ; Mission tuyến GPS không
 dùng deadline local NED 60 s làm hạn cho toàn tuyến. `confirmation_s` là
 thời gian chờ xác nhận chuyển mode/hoàn tất, không phải tổng thời gian bay.
+Telemetry mode/armed/landed bị thiếu hoặc cũ không làm mất hiệu lực các
+deadline đang chờ: hết hạn thì GPS_UNCONFIRMED và thử yêu cầu HOLD theo
+kiểm tra độ cao hiện có. Dữ liệu thiếu không được coi là xác nhận thành công.
 Mất link hoặc đổi mode ngoài dự kiến vào EXTERNAL, không tự resume.
 `status()` tổng hợp phase, kế hoạch, launch, giới hạn, tiến độ và quyền nhận đích;
 `close()` giải phóng Mission rồi đóng lớp cha.

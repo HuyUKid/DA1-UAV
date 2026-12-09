@@ -24,7 +24,7 @@ Repository: [HuyUKid/DA1-UAV](https://github.com/HuyUKid/DA1-UAV).
 | `controller/tests/`, `controller/tools/` | Test và công cụ triển khai/chẩn đoán |
 | `controller/systemd/` | Mẫu chạy hai service trên Pi |
 | `simulation/` | Model X500, bộ cài Classic HITL, tham số và test mô phỏng |
-| `docs/` | FSM và sơ đồ thuật toán |
+| `docs/` | Báo cáo đồ án, FSM, sơ đồ và kết quả đối chiếu tài liệu |
 | `logs/` | Dữ liệu và báo cáo kiểm chứng theo ngày |
 
 ## Thông số vận hành
@@ -33,15 +33,19 @@ Repository: [HuyUKid/DA1-UAV](https://github.com/HuyUKid/DA1-UAV).
 - Nhiệm vụ GPS: tối đa 50 waypoint theo thứ tự, HOLD tại điểm cuối.
 - Tốc độ ngang tối đa trong hai overlay: 1 m/s. Tốc độ từng nhiệm vụ do
   web/terminal chọn, không vượt giới hạn Pi và PX4.
+- `--gps-max-speed` cho phép cấu hình 0,1–20 m/s, mặc định 1 m/s.
+  Overlay HITL tùy chọn `simulation/params/x500_hitl_20ms.params` đặt
+  trần ngang 20 m/s; hai overlay cơ sở vẫn giữ 1 m/s.
 - Pin: PX4 cảnh báo 30%, Pi cảnh báo thêm 15%, PX4 LAND ở critical 7%,
   emergency 5% sau khi nạp và đọc lại tham số trên bo.
 - `status` giữ NED, GPS position, các mốc độ cao, vận tốc, health và pin;
   `status --json` xuất dữ liệu đầy đủ.
 
-Các thay đổi nhiều waypoint, ARM/TAKEOFF web, tốc độ 1 m/s, pin và log mới
-đã có kiểm thử phần mềm. Cấu hình hiện tại chưa được bay HITL/bay thật
-trong phiên rà soát này. Các báo cáo trước nằm trong `logs/` và
-`simulation/docs/`; kết quả cũ không xác nhận bản mã mới.
+Các kiểm thử phần mềm và báo cáo HITL trước nằm trong `logs/` và
+`simulation/docs/`. Báo cáo đồ án do tác giả cung cấp mô tả thêm các đợt
+bay thực địa, với tốc độ đặt cao nhất đã thử là 10 m/s; đây không phải
+tốc độ thực đạt đã được định lượng. Phiên đối chiếu ngày 10/12/2026
+không kết nối UAV hoặc chạy HITL; kết quả cũ không xác nhận bản mã hiện tại.
 
 ## Chọn hướng dẫn
 
@@ -52,6 +56,8 @@ trong phiên rà soát này. Các báo cáo trước nằm trong `logs/` và
 | Thuật toán GPS, waypoint, payload và nút web | [GPS_MISSION_FLOW.md](controller/docs/GPS_MISSION_FLOW.md) |
 | Status, log, mốc độ cao và tích hợp web | [LOGGING.md](controller/docs/LOGGING.md) |
 | FSM và điều kiện local NED | [FLIGHT_STATES.md](docs/FLIGHT_STATES.md) |
+| Báo cáo đồ án của tác giả | [Báo cáo Word](docs/ĐA1%20Nguyễn%20Quang%20Huy%20202414729.docx) |
+| Phạm vi đối chiếu tài liệu với mã nguồn | [DOCUMENTATION_REVIEW_2026-12-10.md](docs/DOCUMENTATION_REVIEW_2026-12-10.md) |
 
 ## Thử trên PC mô phỏng
 
@@ -122,6 +128,9 @@ mật khẩu. Backend được triển khai riêng. Luồng HITL qua Pi và gate
 [SETUP.md](simulation/docs/SETUP.md#chạy-mô-phỏng-và-pi).
 
 ## Kiểm thử
+
+Các lệnh dưới đây chạy trên Linux (Pi hoặc PC Ubuntu). Windows thuần
+không cung cấp `fcntl`, `resource` và đường dẫn thiết bị `/dev` mà dự án dùng.
 
 ```bash
 python3 -B -m unittest discover -s controller/tests -p 'test_*.py'

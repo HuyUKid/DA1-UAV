@@ -30,4 +30,6 @@ position mới, không ghi nhận ARM, ON_GROUND, tốc độ ước lượng
 
 Đã mở Gazebo GUI và kiểm tra console chỉ đọc trên PC qua UDP 14540:
 IDLE, SYS_HITL=1, ON_GROUND, armed=false, health_all_ok=true và không
-termination. Chưa kiểm chứng TAKEOFF/HOLD/FLY/LAND hoặc tuning bay.
+termination. Ở bước smoke test DISARM này chưa kiểm chứng
+TAKEOFF/HOLD/FLY/LAND hoặc tuning bay. Bài bay HITL tiếp theo cùng ngày
+được ghi riêng trong [báo cáo thuật toán](../../docs/ALGORITHM_VALIDATION_2026-10-26.md).

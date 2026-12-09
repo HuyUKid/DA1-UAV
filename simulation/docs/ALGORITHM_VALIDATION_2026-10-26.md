@@ -1,5 +1,11 @@
 # Kiểm chứng thuật toán trên X500 Classic HITL — 26/10/2026
 
+Đây là báo cáo lịch sử của cấu hình thử ngày 26/10/2026. Các đường dẫn
+`.params` bên dưới trỏ tới file đang được duy trì: overlay cơ sở hiện đặt
+ngang 1 m/s, overlay HITL tùy chọn đặt 20 m/s. Những file hiện tại không
+phải bản nguyên trạng đã dùng trong bài thử 0,5 m/s này. Kết quả đo và
+hash dưới đây được giữ nguyên; xem [SETUP.md](SETUP.md) để triển khai hiện tại.
+
 ## Phạm vi và cấu hình
 
 Pixhawk FMUv6C chạy PX4 1.17.0, `SYS_HITL=1`, nối USB với Gazebo Classic 11.10.2 trên Ubuntu 22.04.5. Console Python của dự án dùng UDP loopback `127.0.0.1:14540` với MAVSDK kiểu ground station. Không điều khiển Pi; cánh đã tháo. Model X500 port sang Classic nặng khoảng 2,0893 kg. Bài bay ở world phẳng, không có gió hay chướng ngại; độ cao đặt 2 m, đích dịch 1 m Bắc + 1 m Đông theo hệ local NED rồi quay về mốc. Đo pose thật của model Gazebo, đồng thời lấy vị trí/tốc độ PX4 và ULog. Các bài thử giữ `controller/pi/flight/offboard_control.py` làm thuật toán điều khiển mục tiêu, PX4 làm vòng điều khiển bay.

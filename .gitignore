@@ -32,3 +32,11 @@ connection_report.json
 .DS_Store
 .vscode/
 .idea/
+
+# Local report drafts and duplicate diagram exports; the selected report is tracked
+/docs/Bao_cao_Do_an_I_UAV_GPS_MQTT_Chuong_1_2.docx
+/docs/Khung_bao_cao_Do_an_I_UAV_GPS_MQTT.docx
+/docs/Luu_do_thuat_toan_8_lenh_GPS.docx
+/docs/Luu_do_2_5_SVG_PNG.zip
+/docs/LUU_DO_NHIEM_VU_GPS.md
+/docs/luu-do-gps/

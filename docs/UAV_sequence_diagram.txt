@@ -7,6 +7,7 @@ participant Control_Service
 participant IPC_Unix_Socket
 participant Flight_Service
 participant Pixhawk_PX4
+participant Telemetry_Gateway
 participant Log_JSONL
 
 note over Control_Service,Flight_Service: Hai process độc lập. Control không mở MAVSDK; Flight là chủ duy nhất của MAVSDK/MAVLink.
@@ -69,12 +70,18 @@ loop Giám sát trong khi bay
     IPC_Unix_Socket->>Flight_Service: status request
     Flight_Service-->>Control_Service: flight status
     Control_Service->>Log_JSONL: Trạng thái thay đổi và health Pi
+    Pixhawk_PX4-->>Telemetry_Gateway: Bản sao MAVLink qua router, UDP 14541
+    Telemetry_Gateway->>IPC_Unix_Socket: status để đọc launch height, không gửi lệnh bay
+    IPC_Unix_Socket->>Flight_Service: status request
+    Flight_Service-->>Telemetry_Gateway: launch height nếu hợp lệ
+    Telemetry_Gateway->>MQTT_Broker: lac/device/data; code 28 ưu tiên launch, dự phòng Home
+    MQTT_Broker-->>Web_Backend: Telemetry để hiển thị, không phải ACK lệnh
 end
 
 alt Mission tới waypoint cuối
     Pixhawk_PX4-->>Flight_Service: mission finished + HOLD telemetry
     Flight_Service->>Flight_Service: GPS_COMPLETE khi telemetry mới xác nhận vị trí cuối + độ cao
-    note over Web_Backend,Control_Service: Không publish kết quả; xem status qua client cục bộ và Gazebo/QGC.
+    note over Web_Backend,Control_Service: Hai service không publish kết quả/ACK; gateway riêng gửi telemetry cho web.
 else Mission lỗi sau khi đã bắt đầu
     Flight_Service->>Log_JSONL: lỗi/phase thực tế
     Control_Service->>Log_JSONL: Lỗi IPC nếu có
@@ -104,4 +111,4 @@ end
 note over Người_vận_hành,Log_JSONL: flight/client.py hỗ trợ ARM/TAKEOFF/NED/GPS qua cùng socket; console.py kết nối Pixhawk trực tiếp nên không chạy cùng Flight Service trên cùng UART/UDP.
 note over Người_vận_hành,Log_JSONL: status hiển thị gọn NED/GPS/health; status --json giữ đầy đủ. Log gốc JSONL có thể xuất CSV/JSONL theo thời gian.
 note over Flight_Service,Pixhawk_PX4: PX4 xử lý pin theo tham số đã nạp: Low 30%, critical 7% → LAND, emergency 5%. Pi cảnh báo thêm 15%, không gửi LAND theo pin.
-note over Control_Service,Web_Backend: Không có topic MQTT đầu ra; xem kết quả trong status và log cục bộ.
+note over Control_Service,Web_Backend: Control/Flight không có topic MQTT đầu ra. Gateway riêng publish data; trạng thái hoàn tất FSM xem qua IPC/log.

@@ -502,7 +502,7 @@
         <mxCell id="sys_console" value="console.py&#10;Công cụ thử trực tiếp riêng&#10;không chạy cùng Flight Service&#10;không kết nối MQTT" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=17;" vertex="1" parent="sys1">
           <mxGeometry x="70" y="680" width="280" height="125" as="geometry" />
         </mxCell>
-        <mxCell id="sys_note" value="Không publish MQTT; xem status qua client cục bộ và log JSONL." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=17;" vertex="1" parent="sys1">
+        <mxCell id="sys_note" value="Hai service không publish MQTT. Gateway riêng gửi telemetry lên web; trạng thái FSM xem IPC/log." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=17;" vertex="1" parent="sys1">
           <mxGeometry x="500" y="700" width="600" height="90" as="geometry" />
         </mxCell>
         <mxCell id="sys_e1" edge="1" parent="sys1" source="sys_web" target="sys_mqtt" value="control" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;fontSize=16;">

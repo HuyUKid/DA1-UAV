@@ -14,7 +14,8 @@ bổ sung lập kế hoạch và vận hành PX4 Mission theo tọa độ GPS.
 | `height_above_launch_m` | Độ cao ước lượng hiện tại: `z_launch - z_current` |
 | `gps_plan_data.height_above_launch_m` | Độ cao **được yêu cầu** cho tuyến GPS, từ web/terminal |
 | `position.absolute_altitude_m` | Độ cao tuyệt đối MSL ước lượng bởi PX4 |
-| `position.relative_altitude_m` / gateway `altitude_relative` | Độ cao so với Home hiện tại của PX4; web hiện đang dùng trường này |
+| `position.relative_altitude_m` | Độ cao so với Home hiện tại của PX4 |
+| gateway `altitude_relative` (code 28) | Ưu tiên launch height từ Flight Service; dự phòng bằng độ cao Home PX4 |
 | `altitude_agl` | Khoảng cách tới mặt đất bên dưới khi có nguồn đo hợp lệ |
 
 Đặt TAKEOFF 2 m khi Z ban đầu bằng 5,231 m thì đích là Z=3,231 m.
@@ -22,9 +23,11 @@ Z không cần bằng 0 khi bắt đầu. Chiều dương NED hướng xuống.
 Độ cao TAKEOFF và GPS là theo mặt phẳng tại chỗ cất cánh; không phải
 cam kết luôn cách địa hình bên dưới 2/3 m khi bay qua dốc hoặc công trình.
 
-Web hiện chưa được tích hợp helper mới: cột độ cao đang theo Home,
-nên không dùng số đó để suy ra trực tiếp độ cao local của controller.
-Hướng sửa và phân biệt số đo/độ cao đặt: [LOGGING.md](LOGGING.md).
+Bản gateway tại `uav-gateway-review/telemetry_reading.py` đã tự đọc socket
+Flight Service để ưu tiên launch height; nó chưa dùng helper
+`FlightAltitudeReader`. Khi thiếu giá trị hợp lệ, cùng trường web lại
+dùng độ cao Home và chưa có cờ phân biệt nguồn. Không suy ra mốc đo chỉ
+từ tên trường `altitude_relative`. Chi tiết: [LOGGING.md](LOGGING.md).
 
 ## Đường lệnh vào
 

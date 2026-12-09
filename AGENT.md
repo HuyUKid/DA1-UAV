@@ -15,6 +15,8 @@ các quy ước dưới đây mô tả cấu trúc và hành vi đang dùng củ
   ACK, timeout và các trường status.
 - [SETUP.md](simulation/docs/SETUP.md): model X500, nguồn upstream và quy trình
   cài/chạy mô phỏng trên PC riêng.
+- [Đối chiếu tài liệu ngày 10/12/2026](docs/DOCUMENTATION_REVIEW_2026-12-10.md):
+  phân biệt cấu hình hiện tại, báo cáo đồ án và kết quả thử lịch sử.
 - Báo cáo trong `logs/YYYY-MM-DD/`: bằng chứng log, kết luận và vấn đề chưa xác định.
 
 Không coi mô tả trong tài liệu là bằng chứng code đã thực hiện đúng; đối
@@ -135,10 +137,13 @@ Phần `simulation/` phải có thể chép sang PC khác mà không cần code 
   giới hạn Pi và PX4; không âm thầm giảm tốc độ payload. Giữ giới hạn đứng
   riêng, không tự tăng theo tốc độ ngang.
 - Web độ cao cần `height_above_launch_m` theo launch local NED;
-  `altitude_relative` là theo Home PX4, không đổi nghĩa trường cũ hoặc
-  kẹp dấu âm. Helper `observability/web_altitude.py` chỉ đọc socket status,
+  `position.relative_altitude_m` của Flight Service là theo Home PX4,
+  không kẹp dấu âm. Helper `observability/web_altitude.py` chỉ đọc socket status,
   trả null nếu thiếu launch/kết nối/local mới. Gateway/backend riêng cần
-  tích hợp theo `controller/docs/LOGGING.md`; helper chưa tự publish.
+  tích hợp tách trường theo `controller/docs/LOGGING.md`; helper chưa tự publish.
+  Bản `uav-gateway-review/telemetry_reading.py` tự đọc socket, ưu tiên launch
+  height vào `altitude_relative` (code 28), rồi dùng Home nếu thiếu giá trị hợp
+  lệ; nó chưa dùng helper hoặc truyền cờ phân biệt hai mốc đo cho web.
 - Giữ tuning mô phỏng tách khỏi UAV thật. Không thêm giá trị PID/hover/
   failsafe chưa được xác thực chỉ để làm hết cảnh báo hoặc giúp ARM thành công.
 - X500 hiện là bản port từ `gz_x500` sang Classic. Tham khảo provenance và

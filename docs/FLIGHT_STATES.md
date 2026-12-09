@@ -61,7 +61,7 @@ stateDiagram-v2
     TAKEOFF --> LANDING: land
     FLY --> LANDING: land
     HOLD --> LANDING: land
-    FLY --> CANCEL_REQUESTED: cancel trước return-home
+    GPS_PAUSED --> GPS_CANCELLED: return-home hủy tuyến, chờ xác nhận
     HOLD --> HOME_HOLD_REQUESTED: return-home
     GPS_CANCELLED --> HOME_HOLD_REQUESTED: return-home
     GPS_COMPLETE --> HOME_HOLD_REQUESTED: return-home
@@ -114,7 +114,8 @@ hạn sau một TAKEOFF đã hoàn tất, người dùng có thể gửi `fly x 
 
 Giữ quy ước x/y tuyệt đối theo gốc EKF. `fly 1 2` gửi north=1, east=2;
 không cộng mốc cất cánh hoặc vị trí hiện tại vào hai số này. Z và yaw giữ
-từ đích TAKEOFF, không trừ thêm height sau mỗi chặng. Vì vậy không có
+từ đích HOLD gần nhất; sau TAKEOFF là đích cất cánh, sau Cancel là đích
+ghi tại chỗ hủy. Không trừ thêm height sau mỗi chặng. Vì vậy không có
 phép cộng dồn đích x/y hoặc tính lại độ cao theo vị trí đang trôi.
 
 Quy trình hiện tại:

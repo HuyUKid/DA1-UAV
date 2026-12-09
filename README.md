@@ -140,8 +140,3 @@ python3 simulation/x500/check_setup.py --static
 Unit test dùng mock và không điều khiển motor. Kiểm tra tĩnh không thay
 thế bài bay HITL. Nạp file `.params` là thao tác riêng trên Pixhawk;
 sửa file trong repository không thay tham số đang chạy trên bo.
-
-[Software checks](.github/workflows/checks.yml) chạy các suite controller,
-simulation, gateway, kiểm tra model tĩnh và cú pháp shell trên Ubuntu 22.04
-khi push vào `main` hoặc mở pull request. CI không kết nối UAV/broker
-và không xác nhận chất lượng bay.

@@ -24,7 +24,7 @@ Repository: [HuyUKid/DA1-UAV](https://github.com/HuyUKid/DA1-UAV).
 | `controller/tests/`, `controller/tools/` | Test và công cụ triển khai/chẩn đoán |
 | `controller/systemd/` | Mẫu chạy hai service trên Pi |
 | `simulation/` | Model X500, bộ cài Classic HITL, tham số và test mô phỏng |
-| `docs/` | Báo cáo ĐA1 của tác giả |
+| `docs/` | Báo cáo ĐA1 và hai file sơ đồ của dự án |
 
 ## Thông số vận hành
 
@@ -55,6 +55,8 @@ không kết nối UAV hoặc chạy HITL; kết quả cũ không xác nhận b�
 | Thuật toán GPS, waypoint, payload và nút web | [GPS_MISSION_FLOW.md](controller/docs/GPS_MISSION_FLOW.md) |
 | Status, log, mốc độ cao và tích hợp web | [LOGGING.md](controller/docs/LOGGING.md) |
 | Báo cáo đồ án của tác giả | [Báo cáo Word](docs/ĐA1%20Nguyễn%20Quang%20Huy%20202414729.docx) |
+| Sơ đồ thuật toán và kiến trúc | [UAV_diagram.drawio](docs/UAV_diagram.drawio) |
+| Trình tự trao đổi giữa các thành phần | [UAV_sequence_diagram.txt](docs/UAV_sequence_diagram.txt) |
 
 ## Thử trên PC mô phỏng
 

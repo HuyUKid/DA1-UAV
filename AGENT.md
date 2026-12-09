@@ -34,7 +34,7 @@ hoặc tích hợp thay đổi vào thư mục này nếu chưa có chỉ dẫn 
 | `controller/tools/` | Chẩn đoán Pi, build MAVSDK, phân tích ULog |
 | `controller/params/` | Overlay giao tiếp cho UAV thật |
 | `simulation/` | Toàn bộ model, công cụ, test, tham số và tài liệu mô phỏng |
-| `docs/` | Báo cáo Word ĐA1 do tác giả cung cấp |
+| `docs/` | Báo cáo Word ĐA1, sơ đồ draw.io và sơ đồ trình tự |
 
 Giữ một README chính ở gốc. Đặt nội dung dài vào tài liệu chuyên biệt và
 liên kết từ README. Không tạo thêm thư mục `uav/` lồng trong gốc dự án.

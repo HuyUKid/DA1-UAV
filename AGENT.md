@@ -15,8 +15,6 @@ các quy ước dưới đây mô tả cấu trúc và hành vi đang dùng củ
   ACK, timeout và các trường status.
 - [SETUP.md](simulation/docs/SETUP.md): model X500, nguồn upstream và quy trình
   cài/chạy mô phỏng trên PC riêng.
-- [Đối chiếu tài liệu ngày 10/12/2026](docs/DOCUMENTATION_REVIEW_2026-12-10.md):
-  phân biệt cấu hình hiện tại, báo cáo đồ án và kết quả thử lịch sử.
 - Báo cáo trong `logs/YYYY-MM-DD/`: bằng chứng log, kết luận và vấn đề chưa xác định.
 
 Không coi mô tả trong tài liệu là bằng chứng code đã thực hiện đúng; đối

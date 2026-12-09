@@ -24,7 +24,7 @@ Repository: [HuyUKid/DA1-UAV](https://github.com/HuyUKid/DA1-UAV).
 | `controller/tests/`, `controller/tools/` | Test và công cụ triển khai/chẩn đoán |
 | `controller/systemd/` | Mẫu chạy hai service trên Pi |
 | `simulation/` | Model X500, bộ cài Classic HITL, tham số và test mô phỏng |
-| `docs/` | Báo cáo đồ án, FSM, sơ đồ và kết quả đối chiếu tài liệu |
+| `docs/` | Báo cáo đồ án, FSM và sơ đồ thuật toán |
 | `logs/` | Dữ liệu và báo cáo kiểm chứng theo ngày |
 
 ## Thông số vận hành
@@ -57,7 +57,6 @@ không kết nối UAV hoặc chạy HITL; kết quả cũ không xác nhận b�
 | Status, log, mốc độ cao và tích hợp web | [LOGGING.md](controller/docs/LOGGING.md) |
 | FSM và điều kiện local NED | [FLIGHT_STATES.md](docs/FLIGHT_STATES.md) |
 | Báo cáo đồ án của tác giả | [Báo cáo Word](docs/ĐA1%20Nguyễn%20Quang%20Huy%20202414729.docx) |
-| Phạm vi đối chiếu tài liệu với mã nguồn | [DOCUMENTATION_REVIEW_2026-12-10.md](docs/DOCUMENTATION_REVIEW_2026-12-10.md) |
 
 ## Thử trên PC mô phỏng
 
